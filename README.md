@@ -31,11 +31,5 @@ This project automates invoice processing using AI and n8n, extracting invoice i
 4. Extracted data is organized into structured fields.
 5. The results are automatically saved in Google Sheets.
 
-## 📸 Screenshots
-Add workflow and output screenshots here.
-
-## 📂 Project Files
-- `workflow.json`: Exported n8n workflow.
-
 ## 👩‍💻 Author
 Menna Atef

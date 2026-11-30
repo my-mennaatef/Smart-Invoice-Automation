@@ -1,0 +1,549 @@
+{
+  "name": "Smart Invoice Processing System",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1rhI6pHc-bAjBrGmQZCPnX4oy0w4PtPyd",
+          "mode": "list",
+          "cachedResultName": "incoming new",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1rhI6pHc-bAjBrGmQZCPnX4oy0w4PtPyd"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        -64
+      ],
+      "id": "0bd2d0f2-38af-4bca-96d7-d52a17dd8e7d",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "C7EtZtv1V5Jgjon9",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        32,
+        -64
+      ],
+      "id": "5881a207-366d-4bfd-8c84-5ad5ce0774d4",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "C7EtZtv1V5Jgjon9",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        -64
+      ],
+      "id": "537e9cad-f7de-42bf-aa25-a474c259c89b",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.text }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "invoice_number",
+              "description": "The unique identification number of the invoice."
+            },
+            {
+              "name": "vendor_name",
+              "description": "The name of the company issuing the invoice."
+            },
+            {
+              "name": "customer_name",
+              "description": "The name of the customer receiving the invoice."
+            },
+            {
+              "name": "subtotal",
+              "type": "number",
+              "description": "The total amount before taxes."
+            },
+            {
+              "name": "tax",
+              "type": "number",
+              "description": "The tax amount applied to the invoice."
+            },
+            {
+              "name": "total_amount",
+              "type": "number",
+              "description": "The final amount payable including taxes."
+            },
+            {
+              "name": "currency",
+              "description": "The currency used in the invoice."
+            },
+            {
+              "name": "invoice_date",
+              "description": "Extract the invoice issue date."
+            },
+            {
+              "name": "payment_status",
+              "description": "Extract PAID or UNPAID"
+            },
+            {
+              "name": "items",
+              "description": "Extract all invoice line items, including description, quantity, unit price, and amount."
+            },
+            {
+              "name": "due_date",
+              "description": "Extract the payment due date exactly as written in the invoice. Return the date in YYYY-MM-DD format. If the due date is missing, return null. Never guess or calculate the date."
+            },
+            {
+              "name": "payment_terms",
+              "description": "Extract the payment terms exactly as stated in the invoice, such as Net 15, Net 30, or Due on Receipt. If not available, return null."
+            },
+            {
+              "name": "tax_percentage",
+              "type": "number",
+              "description": "Extract the tax percentage explicitly mentioned in the invoice. Return only the numeric percentage without the % symbol. For example, if the invoice states 5%, return 5. If the tax percentage is not explicitly available, return null. Do not calculate or guess it."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        -64
+      ],
+      "id": "704f42f0-f617-4425-adfc-c411ec08ca40",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        144
+      ],
+      "id": "3fa32ee9-3f1b-4517-9740-4d1ad0318297",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "vyWSwYsr8jV5gXdY",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1mxUk41AmsNNFUl0nhUNKV46v2VHOnC8n5yvRw_gk6AI",
+          "mode": "list",
+          "cachedResultName": "incoming sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mxUk41AmsNNFUl0nhUNKV46v2VHOnC8n5yvRw_gk6AI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mxUk41AmsNNFUl0nhUNKV46v2VHOnC8n5yvRw_gk6AI/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "invoice_number": "={{ $json.invoice_number }}",
+            "invoice_date": "={{ $json.invoice_date }}",
+            "vendor_name": "={{ $json.vendor_name }}",
+            "customer_name": "={{ $json.customer_name }}",
+            "subtotal": "={{ $json.subtotal }}",
+            "tax": "={{ $json.tax }}",
+            "total_amount": "={{ $json.total_amount }}",
+            "currency": "={{ $json.currency }}",
+            "payment_status": "={{ $json.payment_status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "invoice_date",
+              "displayName": "invoice_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "vendor_name",
+              "displayName": "vendor_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "subtotal",
+              "displayName": "subtotal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tax",
+              "displayName": "tax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "payment_status",
+              "displayName": "payment_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1600,
+        -272
+      ],
+      "id": "4c738b94-ec80-477a-8778-944e8985bcdf",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "90QZrwzWsyAMue1n",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "ss8988463@gmail.com",
+        "subject": "={{ $('Code in JavaScript').item.json.invoice_number }}",
+        "message": "=```html <h2>Invoice Successfully Processed</h2>  <p>A new invoice has been successfully processed by the Smart Invoice Processing System.</p>  <h3>Invoice Details</h3>  <ul>   <li><b>Invoice Number:</b> {{ $('Code in JavaScript').item.json.invoice_number }}</li>   <li><b>Vendor Name:</b> {{ $('Code in JavaScript').item.json.vendor_name }}</li>   <li><b>Invoice Date:</b> {{ $('Code in JavaScript').item.json.invoice_date }}</li>   <li><b>Customer:</b> {{ $('Code in JavaScript').item.json.customer_name }}</li>   <li><b>Subtotal:</b> {{ $('Code in JavaScript').item.json.subtotal }} {{ $('Code in JavaScript').item.json.currency }}</li>   <li><b>Tax:</b> {{ $('Code in JavaScript').item.json.tax }} {{ $('Code in JavaScript').item.json.currency }}</li>   <li><b>Total Amount:</b> {{ $('Code in JavaScript').item.json.total_amount }} {{ $('Code in JavaScript').item.json.currency }}</li>   <li><b>Payment Status:</b> {{ $('Code in JavaScript').item.json.payment_status }}</li> </ul>  <p>Invoice processing and validation completed successfully.</p>  <p>Best Regards,<br> Smart Invoice Processing System</p> ```",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1632,
+        48
+      ],
+      "id": "766adf67-ef62-48ca-ba0e-5214c10dd6d9",
+      "name": "Send a message",
+      "webhookId": "0f5676a7-e89a-4005-8f01-1f6499a478d0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "G6BGueN1BfObQ0fm",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn $input.all().map(item => {\n  const data = item.json.output || item.json;\n\n  const requiredFields = [\n  \"invoice_number\",\n  \"vendor_name\",\n  \"customer_name\",\n  \"invoice_date\",\n  \"due_date\",\n  \"payment_terms\",\n  \"subtotal\",\n  \"tax\",\n  \"tax_percentage\",\n  \"total_amount\",\n  \"currency\",\n  \"payment_status\",\n  \"items\"\n];\n\n  const missingFields = requiredFields.filter(field =>\n    data[field] === undefined ||\n    data[field] === null ||\n    data[field] === \"\"\n  );\n\n  const subtotal = Number(data.subtotal);\n  const tax = Number(data.tax);\n  const total = Number(data.total_amount);\n\n  const amountsValid = [subtotal, tax, total].every(\n    Number.isFinite\n  );\n\n  const calculatedTotal = subtotal + tax;\n\n  const calculationCheck = amountsValid &&\n    Math.abs(calculatedTotal - total) <= 0.02;\n\n  const isValid =\n    missingFields.length === 0 &&\n    amountsValid &&\n    calculationCheck;\n\n  return {\n    json: {\n      ...data,\n      validation_status: isValid ? \"VALID\" : \"NEEDS_REVIEW\",\n      missing_fields: missingFields,\n      calculation_check: calculationCheck ? \"PASS\" : \"FAIL\",\n      calculated_total: amountsValid\n        ? Number(calculatedTotal.toFixed(2))\n        : null\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        848,
+        -64
+      ],
+      "id": "75208844-605b-4b3b-a1dc-a93061ac96d4",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "1993e3fb-1e73-4004-9f25-d7b1c5b1b3c0",
+              "leftValue": "={{ $json.invoice_number ?? \"\" }}",
+              "rightValue": "VALID",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1360,
+        -64
+      ],
+      "id": "599857af-20a1-4b68-abb7-53637ed49fc8",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1mxUk41AmsNNFUl0nhUNKV46v2VHOnC8n5yvRw_gk6AI",
+          "mode": "list",
+          "cachedResultName": "incoming sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mxUk41AmsNNFUl0nhUNKV46v2VHOnC8n5yvRw_gk6AI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mxUk41AmsNNFUl0nhUNKV46v2VHOnC8n5yvRw_gk6AI/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "invoice_number",
+              "lookupValue": "={{ $json.invoice_number }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1072,
+        -64
+      ],
+      "id": "4e20c8f1-dad7-4228-adf6-95ef55dd6a21",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "90QZrwzWsyAMue1n",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7b286d81-8561-433d-8f3c-18c37226cacc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "aa35ff57ef5737720eb3581785afb74514f543c2a1508f0e437e202f491e6c58"
+  },
+  "nodeGroups": [],
+  "id": "XLO6uRoab4FYRQq6",
+  "tags": []
+}
